@@ -135,6 +135,7 @@ describe('SpatialNavigation', () => {
       onBlur: () => {},
       onArrowPress: () => true,
       onArrowRelease: () => {},
+      onBackPress: () => false
     });
 
     SpatialNavigation.navigateByDirection('right', {});

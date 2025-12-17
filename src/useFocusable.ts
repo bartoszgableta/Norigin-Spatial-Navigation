@@ -35,6 +35,11 @@ export type ArrowReleaseHandler<P = object> = (
   props: P,
 ) => void;
 
+export type BackPressHandler<P = object> = (
+  props: P,
+  details: KeyPressDetails
+) => boolean;
+
 export type FocusHandler<P = object> = (
   layout: FocusableComponentLayout,
   props: P,
@@ -61,6 +66,7 @@ export interface UseFocusableConfig<P = object> {
   onEnterRelease?: EnterReleaseHandler<P>;
   onArrowPress?: ArrowPressHandler<P>;
   onArrowRelease?: ArrowReleaseHandler<P>;
+  onBackPress?: BackPressHandler<P>;
   onFocus?: FocusHandler<P>;
   onBlur?: BlurHandler<P>;
   extraProps?: P;
@@ -88,6 +94,7 @@ const useFocusableHook = <P>({
   onEnterRelease = noop,
   onArrowPress = () => true,
   onArrowRelease = noop,
+  onBackPress = () => false,
   onFocus = noop,
   onBlur = noop,
   extraProps
@@ -112,6 +119,11 @@ const useFocusableHook = <P>({
   const onArrowReleaseHandler = useCallback((direction: string) => {
     onArrowRelease(direction, extraProps);
   }, [onArrowRelease, extraProps])
+
+  const onBackPressHandler = useCallback(
+    (details: KeyPressDetails) => onBackPress(extraProps, details),
+    [onBackPress, extraProps]
+  );
 
   const onFocusHandler = useCallback(
     (layout: FocusableComponentLayout, details: FocusDetails) => {
@@ -161,6 +173,7 @@ const useFocusableHook = <P>({
       onEnterRelease: onEnterReleaseHandler,
       onArrowPress: onArrowPressHandler,
       onArrowRelease: onArrowReleaseHandler,
+      onBackPress: onBackPressHandler,
       onFocus: onFocusHandler,
       onBlur: onBlurHandler,
       onUpdateFocus: (isFocused = false) => setFocused(isFocused),
@@ -195,6 +208,7 @@ const useFocusableHook = <P>({
       onEnterRelease: onEnterReleaseHandler,
       onArrowPress: onArrowPressHandler,
       onArrowRelease: onArrowReleaseHandler,
+      onBackPress: onBackPressHandler,
       onFocus: onFocusHandler,
       onBlur: onBlurHandler
     });
@@ -208,6 +222,7 @@ const useFocusableHook = <P>({
     onEnterReleaseHandler,
     onArrowPressHandler,
     onArrowReleaseHandler,
+    onBackPressHandler,
     onFocusHandler,
     onBlurHandler
   ]);

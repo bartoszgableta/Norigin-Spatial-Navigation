@@ -37,6 +37,7 @@ export const createRootNode = () => {
     onBlur: () => {},
     onArrowPress: () => true,
     onArrowRelease: () => {},
+    onBackPress: () => false,
     onUpdateFocus: () => {},
     onUpdateHasFocusedChild: () => {}
   });
@@ -81,6 +82,7 @@ export const createHorizontalLayout = () => {
     onBlur: () => {},
     onArrowPress: () => true,
     onArrowRelease: () => {},
+    onBackPress: () => false,
     onUpdateFocus: () => {},
     onUpdateHasFocusedChild: () => {}
   });
@@ -121,6 +123,7 @@ export const createHorizontalLayout = () => {
     onBlur: () => {},
     onArrowPress: () => true,
     onArrowRelease: () => {},
+    onBackPress: () => false,
     onUpdateFocus: () => {},
     onUpdateHasFocusedChild: () => {}
   });
@@ -161,6 +164,7 @@ export const createHorizontalLayout = () => {
     onBlur: () => {},
     onArrowPress: () => true,
     onArrowRelease: () => {},
+    onBackPress: () => false,
     onUpdateFocus: () => {},
     onUpdateHasFocusedChild: () => {}
   });
@@ -205,6 +209,7 @@ export const createVerticalLayout = () => {
     onBlur: () => {},
     onArrowPress: () => true,
     onArrowRelease: () => {},
+    onBackPress: () => false,
     onUpdateFocus: () => {},
     onUpdateHasFocusedChild: () => {}
   });
@@ -245,6 +250,7 @@ export const createVerticalLayout = () => {
     onBlur: () => {},
     onArrowPress: () => true,
     onArrowRelease: () => {},
+    onBackPress: () => false,
     onUpdateFocus: () => {},
     onUpdateHasFocusedChild: () => {}
   });

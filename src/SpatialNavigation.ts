@@ -17,6 +17,7 @@ const DIRECTION_RIGHT = 'right';
 const DIRECTION_UP = 'up';
 const DIRECTION_DOWN = 'down';
 const KEY_ENTER = 'enter';
+const KEY_BACK = 'back';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -34,7 +35,8 @@ const DEFAULT_KEY_MAP = {
   [DIRECTION_UP]: [38, 'ArrowUp'],
   [DIRECTION_RIGHT]: [39, 'ArrowRight'],
   [DIRECTION_DOWN]: [40, 'ArrowDown'],
-  [KEY_ENTER]: [13, 'Enter']
+  [KEY_ENTER]: [13, 'Enter'],
+  [KEY_BACK]: [27, 'Escape'] // Esc key as Back key
 };
 
 export const ROOT_FOCUS_KEY = 'SN:ROOT';
@@ -81,6 +83,7 @@ interface FocusableComponent {
   onEnterRelease: () => void;
   onArrowPress: (direction: string, details: KeyPressDetails) => boolean;
   onArrowRelease: (direction: string) => void;
+  onBackPress: (details?: KeyPressDetails) => boolean;
   onFocus: (layout: FocusableComponentLayout, details: FocusDetails) => void;
   onBlur: (layout: FocusableComponentLayout, details: FocusDetails) => void;
   onUpdateFocus: (focused: boolean) => void;
@@ -108,6 +111,7 @@ interface FocusableComponentUpdatePayload {
   onEnterRelease: () => void;
   onArrowPress: (direction: string, details: KeyPressDetails) => boolean;
   onArrowRelease: (direction: string) => void;
+  onBackPress: (details?: KeyPressDetails) => boolean;
   onFocus: (layout: FocusableComponentLayout, details: FocusDetails) => void;
   onBlur: (layout: FocusableComponentLayout, details: FocusDetails) => void;
 }
@@ -791,6 +795,12 @@ class SpatialNavigationService {
           return;
         }
 
+        if (eventType === KEY_BACK && this.focusKey) {
+          this.onBackPress(keysDetails);
+
+          return;
+        }
+
         const preventDefaultNavigation =
           this.onArrowPress(eventType, keysDetails) === false;
 
@@ -950,6 +960,35 @@ class SpatialNavigationService {
 
     if (component.onArrowRelease) {
       component.onArrowRelease(direction);
+    }
+  }
+
+  onBackPress(keysDetails: KeyPressDetails) {
+    let currentComponent = this.focusableComponents[this.focusKey];
+
+    /* Guard against last-focused component being unmounted at time of onBackPress (e.g due to UI fading out) */
+    if (!currentComponent) {
+      this.log('onBackPress', 'noComponent');
+
+      return;
+    }
+
+    /* Suppress onBackPress if the last-focused item happens to lose its 'focused' status. */
+    if (!currentComponent.focusable) {
+      this.log('onBackPress', 'componentNotFocusable');
+
+      return;
+    }
+
+    while (currentComponent) {
+      if (currentComponent.onBackPress) {
+        const stopPropagation = currentComponent.onBackPress(keysDetails);
+
+        if (stopPropagation) return;
+      }
+
+      const { parentFocusKey } = currentComponent;
+      currentComponent = this.focusableComponents[parentFocusKey];
     }
   }
 
@@ -1308,6 +1347,7 @@ class SpatialNavigationService {
     onEnterRelease,
     onArrowPress,
     onArrowRelease,
+    onBackPress,
     onFocus,
     onBlur,
     saveLastFocusedChild,
@@ -1329,6 +1369,7 @@ class SpatialNavigationService {
       onEnterRelease,
       onArrowPress,
       onArrowRelease,
+      onBackPress,
       onFocus,
       onBlur,
       onUpdateFocus,
@@ -1712,6 +1753,7 @@ class SpatialNavigationService {
       onEnterPress,
       onEnterRelease,
       onArrowPress,
+      onBackPress,
       onFocus,
       onBlur
     }: FocusableComponentUpdatePayload
@@ -1730,6 +1772,7 @@ class SpatialNavigationService {
       component.onEnterPress = onEnterPress;
       component.onEnterRelease = onEnterRelease;
       component.onArrowPress = onArrowPress;
+      component.onBackPress = onBackPress;
       component.onFocus = onFocus;
       component.onBlur = onBlur;
 
